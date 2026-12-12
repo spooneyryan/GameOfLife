@@ -1,0 +1,7 @@
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+.vs/
+.idea/
+*.user
+app.zip

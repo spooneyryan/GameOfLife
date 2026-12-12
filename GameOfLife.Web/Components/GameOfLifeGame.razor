@@ -1,0 +1,235 @@
+<h3>Conway's Game of Life</h3>
+
+<div class="controls" id="settingsPanel">
+    <label>
+        Grid Size X:
+        <input type="number" @bind="GridSizeX" min="5" max="100"/>
+    </label>
+    <label>
+        Grid Size Y:
+        <input type="number" @bind="GridSizeY" min="5" max="100"/>
+    </label>
+    <label>
+        Square Size (px):
+        <input type="number" @bind="SquareSize" min="5" max="50"/>
+    </label>
+    <label>
+        Game Speed (ms):
+        <input type="number" @bind="GameSpeed" min="10" max="1000"/>
+    </label>
+    <br/>
+    <label>
+        Randomize Density (%):
+        <input type="number" @bind="RandomizeDensity" min="0" max="100"/>
+    </label>
+    <br/>
+    <label>
+        Background Color:
+        <input type="color" @bind="BackgroundColor"/>
+    </label>
+    <label>
+        Grid Line Color:
+        <input type="color" @bind="GridLineColor"/>
+    </label>
+    <label>
+        Filled Square Color:
+        <input type="color" @bind="FilledSquareColor"/>
+    </label>
+    <br/>
+    <button @onclick="UpdateGame">Update Game</button>
+    <button @onclick="PlayGame">Play</button>
+    <button @onclick="PauseGame">Pause</button>
+    <button @onclick="StepGame">Step</button>
+    <button @onclick="ClearBoard">Clear Board</button>
+    <button @onclick="RandomizeBoard">Randomize Board</button>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<style>
+    .controls {
+        margin-bottom: 10px;
+    }
+
+    .controls label {
+        margin-right: 10px;
+    }
+
+    canvas {
+        border: 1px solid #ccc;
+    }
+
+    button {
+        background: #3498db;
+        background-image: linear-gradient(to bottom, #3498db, #2980b9);
+        border-radius: 17px;
+        font-family: Arial;
+        color: #ffffff;
+        font-size: 12px;
+        padding: 5px 10px;
+        text-decoration: none;
+    }
+
+    button:hover {
+        background: #3cb0fd;
+        background-image: linear-gradient(to bottom, #3cb0fd, #3498db);
+    }
+</style>
+
+@code {
+    [Parameter] public int GridSizeX { get; set; } = 50;
+    [Parameter] public int GridSizeY { get; set; } = 50;
+    [Parameter] public int SquareSize { get; set; } = 10;
+    private int _gameSpeed = 100;
+
+    [Parameter]
+    public int GameSpeed
+    {
+        get => _gameSpeed;
+        set
+        {
+            if (_gameSpeed != value)
+            {
+                _gameSpeed = value;
+                if (isInitialized)
+                {
+                    UpdateGameParameters();
+                }
+            }
+        }
+    }
+
+    [Parameter] public int RandomizeDensity { get; set; } = 50;
+
+    private string _backgroundColor = "#f0f0f0";
+
+    [Parameter]
+    public string BackgroundColor
+    {
+        get => _backgroundColor;
+        set
+        {
+            if (_backgroundColor != value)
+            {
+                _backgroundColor = value;
+                if (isInitialized)
+                {
+                    UpdateGameParameters();
+                }
+            }
+        }
+    }
+
+    private string _gridLineColor = "#cccccc";
+
+    [Parameter]
+    public string GridLineColor
+    {
+        get => _gridLineColor;
+        set
+        {
+            if (_gridLineColor != value)
+            {
+                _gridLineColor = value;
+                if (isInitialized)
+                {
+                    UpdateGameParameters();
+                }
+            }
+        }
+    }
+
+    private string _filledSquareColor = "#000000";
+
+    [Parameter]
+    public string FilledSquareColor
+    {
+        get => _filledSquareColor;
+        set
+        {
+            if (_filledSquareColor != value)
+            {
+                _filledSquareColor = value;
+                if (isInitialized)
+                {
+                    UpdateGameParameters();
+                }
+            }
+        }
+    }
+
+    private bool isInitialized = false;
+    private Task? _initializationTask;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _initializationTask = InitializeGameAsync();
+            await _initializationTask;
+        }
+    }
+
+    private async Task InitializeGameAsync()
+    {
+        await JSRuntime.InvokeVoidAsync("gameOfLife.updateParameters",
+            GridSizeX, GridSizeY, SquareSize, GameSpeed,
+            BackgroundColor, GridLineColor, FilledSquareColor);
+        isInitialized = true;
+    }
+
+    private async Task EnsureInitializedAsync()
+    {
+        if (_initializationTask is not null)
+        {
+            await _initializationTask;
+        }
+    }
+
+    private async Task UpdateGame()
+    {
+        await EnsureInitializedAsync();
+        await JSRuntime.InvokeVoidAsync("gameOfLife.updateParameters",
+            GridSizeX, GridSizeY, SquareSize, GameSpeed,
+            BackgroundColor, GridLineColor, FilledSquareColor);
+    }
+
+    private async Task UpdateGameParameters()
+    {
+        await EnsureInitializedAsync();
+        await JSRuntime.InvokeVoidAsync("gameOfLife.updateColorsAndSpeed",
+            GameSpeed, BackgroundColor, GridLineColor, FilledSquareColor);
+    }
+
+    private async Task PlayGame()
+    {
+        await EnsureInitializedAsync();
+        await JSRuntime.InvokeVoidAsync("gameOfLife.playGame");
+    }
+
+    private async Task PauseGame()
+    {
+        await EnsureInitializedAsync();
+        await JSRuntime.InvokeVoidAsync("gameOfLife.pauseGame");
+    }
+
+    private async Task StepGame()
+    {
+        await EnsureInitializedAsync();
+        await JSRuntime.InvokeVoidAsync("gameOfLife.stepGame");
+    }
+
+    private async Task ClearBoard()
+    {
+        await EnsureInitializedAsync();
+        await JSRuntime.InvokeVoidAsync("gameOfLife.clearBoard");
+    }
+
+    private async Task RandomizeBoard()
+    {
+        await EnsureInitializedAsync();
+        await JSRuntime.InvokeVoidAsync("gameOfLife.randomizeBoard", RandomizeDensity);
+    }
+
+    [Inject] private IJSRuntime JSRuntime { get; set; } = default!;
+}
