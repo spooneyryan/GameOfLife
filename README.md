@@ -1,8 +1,10 @@
 # Game of Life
 
 Conway's Game of Life as a standalone Blazor WebAssembly app. Click cells to
-toggle them, then play, pause or step the simulation. Grid size, cell size,
-speed and colours are all adjustable; press **S** to hide or show the settings.
+toggle them, then play, pause or step the simulation, with the generation and
+population counted as it runs. Board size, cell size, speed, random fill and
+colours live in a collapsible settings window, each number as a slider with a
+box to type into; press **S** to collapse or expand it.
 
 Extracted from the RqSandbox solution, where it was the `GameOfLifeGame`
 component in `RqSandbox.Games`.
@@ -54,9 +56,11 @@ in the source, so local runs are untouched:
 ```
 GameOfLife.slnx
 GameOfLife.Web/
-  Components/GameOfLifeGame.razor   the controls and the Blazor side
+  Components/GameOfLifeGame.razor   the toolbar, settings window and Blazor side
+  Components/RangeField.razor       a slider and number box bound to one value
   Pages/Home.razor                  mounts the game at /
   wwwroot/js/gameOfLife.js          the simulation and canvas drawing
+  wwwroot/css/app.css               the whole theme
 ```
 
 The simulation runs entirely in JavaScript on a `<canvas>`; the Razor

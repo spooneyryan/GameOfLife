@@ -1,0 +1,61 @@
+@* A numeric setting as a slider with a number box beside it. Both edit the
+   same value; the slider updates as it moves, the box when it is committed. *@
+
+<div class="field">
+    <div class="field-head">
+        <label for="@inputId">@Label</label>
+        <span class="field-number">
+            <input @key="numberKey" id="@inputId" type="number" min="@Min" max="@Max" step="@Step"
+                   value="@Value" @onchange="OnNumberChanged" />
+            @if (Unit is not null)
+            {
+                <span class="field-unit">@Unit</span>
+            }
+        </span>
+    </div>
+    <input class="field-range" type="range" min="@Min" max="@Max" step="@Step"
+           value="@Value" @oninput="OnRangeInput" aria-label="@Label"
+           style="--fill: @FillPercent" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public int Value { get; set; }
+    [Parameter] public EventCallback<int> ValueChanged { get; set; }
+    [Parameter] public int Min { get; set; }
+    [Parameter] public int Max { get; set; } = 100;
+    [Parameter] public int Step { get; set; } = 1;
+    [Parameter] public string? Unit { get; set; }
+
+    private readonly string inputId = $"field-{Guid.NewGuid():N}";
+
+    // Re-keying the number box recreates it, which is the only way to put back
+    // a typed value that was clamped to the value already rendered: Blazor sees
+    // no change to diff and would otherwise leave the out-of-range text showing.
+    private int numberKey;
+
+    private string FillPercent =>
+        Max == Min ? "0%" : FormattableString.Invariant($"{(Value - Min) * 100.0 / (Max - Min):0.##}%");
+
+    private Task OnRangeInput(ChangeEventArgs e) => Commit(e.Value);
+
+    private async Task OnNumberChanged(ChangeEventArgs e)
+    {
+        var typed = e.Value?.ToString();
+        if (!int.TryParse(typed, out var parsed) || Math.Clamp(parsed, Min, Max) == Value)
+        {
+            numberKey++;
+        }
+        await Commit(typed);
+    }
+
+    private async Task Commit(object? raw)
+    {
+        if (!int.TryParse(raw?.ToString(), out var parsed)) return;
+        var clamped = Math.Clamp(parsed, Min, Max);
+        if (clamped != Value)
+        {
+            await ValueChanged.InvokeAsync(clamped);
+        }
+    }
+}
