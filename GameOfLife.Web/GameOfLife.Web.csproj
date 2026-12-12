@@ -7,6 +7,16 @@
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
   </PropertyGroup>
 
+  <!-- Put a content hash in the game script's name, as the framework already
+       does for its own files, so a deploy never pairs new Razor code with a
+       stale script from GitHub Pages' ten-minute browser cache. index.html
+       refers to it as gameOfLife#[.{fingerprint}].js. Stylesheets are left
+       alone: the placeholder is not rewritten in <link> tags, so a hashed
+       app.css would be published under a name the page never asks for. -->
+  <ItemGroup>
+    <StaticWebAssetFingerprintPattern Include="AppScripts" Pattern="*.js" Expression="#[.{fingerprint}]!" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
