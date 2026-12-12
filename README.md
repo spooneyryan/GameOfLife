@@ -10,7 +10,9 @@ component in `RqSandbox.Games`.
 | | |
 | --- | --- |
 | Tech | .NET 10, standalone Blazor WebAssembly |
+| Live | <https://spooneyryan.github.io/GameOfLife/> |
 | Runs at | <http://localhost:5062> |
+| Deploys | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) — GitHub Pages, on every push to `main` |
 
 ## Prerequisites
 
@@ -35,8 +37,17 @@ By hand:
 dotnet run --project GameOfLife.Web
 ```
 
-The published output is plain static files, so it can be served from anything
-that serves files (Azure Static Web Apps, GitHub Pages, a CDN).
+## Deploying
+
+Every push to `main` publishes the app and deploys `out/wwwroot` to GitHub
+Pages. Three things are adjusted on the way, all in the workflow rather than
+in the source, so local runs are untouched:
+
+- the `<base href>` becomes `/GameOfLife/`, since a project site is not served
+  from the domain root
+- an empty `.nojekyll` is added, or Pages' Jekyll step would drop
+  `_framework/`, which holds the whole runtime
+- `index.html` is copied to `404.html`, so an unknown path loads the app
 
 ## Layout
 
